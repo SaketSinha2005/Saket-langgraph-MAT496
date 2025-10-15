@@ -175,3 +175,40 @@ def find_max_value(nums: list[float]) -> float:
     return max(nums)
 ```
 ---
+
+## Module 1, lesson 5: Agent with Memory
+---
+
+### 🚀 What I learnt
+- Explored ReAct-style architectures in LangGraph for integrating reasoning and tool use.
+- Learned how to bind multiple tools to an LLM and dynamically route user inputs based on the model’s output and tool results.
+- Implemented memory management to retain past interactions, enabling multi-step reasoning and maintaining conversational context across turns.
+---
+### 🗂️ Changes I made
+- Added numeric computation tools: `square_number`, `cube_number`, and `is_even`.
+- Created a new LLM node function named `math_assistant` for handling numeric queries.
+- Updated the system message to describe number-based operations.
+- Compiled the graph as `math_graph_memory` with memory persistence enabled.
+- Configured a thread (`math_thread_1`) to maintain context across multiple interactions.
+- Modified interactions to perform sequential numeric tasks such as squaring, cubing, and checking parity.
+
+---
+### 💡 Example
+
+```python
+def square_number(n: int) -> int:
+    """Return the square of a number."""
+    return n * n
+
+def cube_number(n: int) -> int:
+    """Return the cube of a number."""
+    return n ** 3
+
+def is_even(n: int) -> bool:
+    """Check if the number is even."""
+    return n % 2 == 0
+
+tools = [square_number, cube_number, is_even]
+
+```
+---
