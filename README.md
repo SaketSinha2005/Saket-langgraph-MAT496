@@ -42,3 +42,43 @@ def decide_weather(state) -> Literal["node_2", "node_3"]:
 
 ```
 ---
+
+## Module 1, lesson 2: chain
+---
+
+### 🚀 What I learnt
+- Learned how to create and manage messages representing different roles (AIMessage and HumanMessage) for use in chat-based models.
+- Understood that chat models can process multiple messages as input and generate responses based on the full conversation history.
+- Learned how to bind tools to an LLM, allowing the model to execute specific tasks programmatically.
+- Explored how to use messages as part of the graph state and integrate MessageState with the graph to enable dynamic, multi-turn conversation flows.
+---
+### 🗂️ Changes I made
+-I learned how messages (AIMessage, HumanMessage) are used to represent conversations and how to modify them to simulate natural dialogues between a user and an AI model.
+- I replaced the simple factorial tool with a practical one (calculate_accuracy) — learning how to define functions, bind them to an LLM, and invoke them dynamically through messages.
+- I saw how graph.invoke() passes HumanMessage objects into a LangGraph workflow and how different nodes handle logic (e.g., branching, tool calls, message updates).
+- I learned to make my AI more contextually aware (changing names, topics, and tone), creating conversations that align with my own projects — like ML, PyTorch, and data analysis.
+
+---
+### 💡 Example
+
+```python
+from langchain_core.messages import AIMessage, HumanMessage
+
+initial_messages = [
+    AIMessage(content="Hey Saket! Working on any new data science projects lately?", name="Model"),
+    HumanMessage(content="Yeah, I’ve been learning Python and experimenting with data analysis.", name="Saket")
+]
+
+new_message = AIMessage(content="Nice! Are you using any libraries like pandas, NumPy, or matplotlib?", name="Model")
+
+def add_messages(message_list, new_msg):
+    message_list.append(new_msg)
+    return message_list
+
+updated_messages = add_messages(initial_messages, new_message)
+
+for m in updated_messages:
+    m.pretty_print()
+```
+
+---
