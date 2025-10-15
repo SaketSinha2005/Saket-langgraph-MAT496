@@ -53,7 +53,7 @@ def decide_weather(state) -> Literal["node_2", "node_3"]:
 - Explored how to use messages as part of the graph state and integrate MessageState with the graph to enable dynamic, multi-turn conversation flows.
 ---
 ### 🗂️ Changes I made
--I learned how messages (AIMessage, HumanMessage) are used to represent conversations and how to modify them to simulate natural dialogues between a user and an AI model.
+- I learned how messages (AIMessage, HumanMessage) are used to represent conversations and how to modify them to simulate natural dialogues between a user and an AI model.
 - I replaced the simple factorial tool with a practical one (calculate_accuracy) — learning how to define functions, bind them to an LLM, and invoke them dynamically through messages.
 - I saw how graph.invoke() passes HumanMessage objects into a LangGraph workflow and how different nodes handle logic (e.g., branching, tool calls, message updates).
 - I learned to make my AI more contextually aware (changing names, topics, and tone), creating conversations that align with my own projects — like ML, PyTorch, and data analysis.
@@ -79,6 +79,42 @@ updated_messages = add_messages(initial_messages, new_message)
 
 for m in updated_messages:
     m.pretty_print()
+```
+
+---
+
+## Module 1, lesson 3: router
+---
+
+### 🚀 What I learnt
+- Learned how to implement a router in LangGraph to determine how the system should respond to a user.
+- The router can either return a direct LLM-generated reply or analyze the model’s output and call an appropriate tool to produce the correct response.
+- This approach enables dynamic, context-aware decision-making within the graph.
+---
+### 🗂️ Changes I made
+- Implemented a new tool ```calculate_accuracy(preds: list[int], labels: list[int])``` to compute model accuracy for given predictions and true labels.
+- The chat messages now involve me discussing machine learning topics such as model evaluation and data analysis with the model.
+- The LangGraph routes messages dynamically — the LLM decides whether to respond directly or call the ```calculate_accuracy tool``` based on the user’s query.
+- Bound the accuracy tool to the LLM (```llm_with_tools = llm.bind_tools([calculate_accuracy])```), enabling the model to execute computations programmatically.
+
+---
+### 💡 Example
+
+```python
+def calculate_accuracy(preds: list[int], labels: list[int]) -> float:
+    """Calculate model accuracy given predictions and true labels.
+
+    Args:
+        preds: list of predicted labels
+        labels: list of true labels
+
+    Returns:
+        Accuracy as a float between 0 and 1.
+    """
+    if len(preds) != len(labels) or not preds:
+        raise ValueError("Predictions and labels must have the same non-zero length.")
+    correct = sum(p == l for p, l in zip(preds, labels))
+    return correct / len(labels)
 ```
 
 ---
