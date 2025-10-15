@@ -116,5 +116,62 @@ def calculate_accuracy(preds: list[int], labels: list[int]) -> float:
     correct = sum(p == l for p, l in zip(preds, labels))
     return correct / len(labels)
 ```
+---
 
+## Module 1, lesson 4: Agent
+---
+
+### 🚀 What I learnt
+- Implemented a LangGraph pipeline equipped with multiple string manipulation tools integrated with an LLM.
+- The graph interprets the LLM’s output and dynamically selects the appropriate tool based on the user’s request.
+- This setup ensures accurate, context-aware responses by combining the LLM’s reasoning with reliable, deterministic tool execution.
+---
+### 🗂️ Changes I made
+- Implemented three tools for numeric data processing:
+    - `normalize_numbers()` – Normalizes a list of numbers between 0 and 1.  
+    - `calculate_mean()` – Computes the mean (average) of a numeric list.  
+    - `find_max_value()` – Identifies the maximum number in a list.
+- Created a `data_assistant` node to manage user interactions via an LLM.  
+- Integrated a `ToolNode` for executing the appropriate data tools based on the LLM’s reasoning.  
+- Built and compiled the `data_react_graph` to enable dynamic and modular data processing workflows.
+
+---
+### 💡 Example
+
+```python
+def normalize_numbers(nums: list[float]) -> list[float]:
+    """Normalize a list of numbers between 0 and 1.
+
+    Args:
+        nums: list of numeric values
+    """
+    if not nums:
+        return []
+    min_val, max_val = min(nums), max(nums)
+    if min_val == max_val:
+        return [0.0 for _ in nums]
+    return [(n - min_val) / (max_val - min_val) for n in nums]
+
+
+def calculate_mean(nums: list[float]) -> float:
+    """Calculate the mean (average) of a list of numbers.
+
+    Args:
+        nums: list of numeric values
+    """
+    if not nums:
+        return 0.0
+    return sum(nums) / len(nums)
+
+
+def find_max_value(nums: list[float]) -> float:
+    """Find the maximum value in a list of numbers.
+
+    Args:
+        nums: list of numeric values
+    """
+    if not nums:
+        raise ValueError("List cannot be empty.")
+    return max(nums)
+```
 ---
