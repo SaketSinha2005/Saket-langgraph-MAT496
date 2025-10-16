@@ -102,15 +102,6 @@ for m in updated_messages:
 
 ```python
 def calculate_accuracy(preds: list[int], labels: list[int]) -> float:
-    """Calculate model accuracy given predictions and true labels.
-
-    Args:
-        preds: list of predicted labels
-        labels: list of true labels
-
-    Returns:
-        Accuracy as a float between 0 and 1.
-    """
     if len(preds) != len(labels) or not preds:
         raise ValueError("Predictions and labels must have the same non-zero length.")
     correct = sum(p == l for p, l in zip(preds, labels))
@@ -140,11 +131,6 @@ def calculate_accuracy(preds: list[int], labels: list[int]) -> float:
 
 ```python
 def normalize_numbers(nums: list[float]) -> list[float]:
-    """Normalize a list of numbers between 0 and 1.
-
-    Args:
-        nums: list of numeric values
-    """
     if not nums:
         return []
     min_val, max_val = min(nums), max(nums)
@@ -154,22 +140,12 @@ def normalize_numbers(nums: list[float]) -> list[float]:
 
 
 def calculate_mean(nums: list[float]) -> float:
-    """Calculate the mean (average) of a list of numbers.
-
-    Args:
-        nums: list of numeric values
-    """
     if not nums:
         return 0.0
     return sum(nums) / len(nums)
 
 
 def find_max_value(nums: list[float]) -> float:
-    """Find the maximum value in a list of numbers.
-
-    Args:
-        nums: list of numeric values
-    """
     if not nums:
         raise ValueError("List cannot be empty.")
     return max(nums)
