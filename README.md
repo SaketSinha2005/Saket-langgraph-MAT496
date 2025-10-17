@@ -189,7 +189,7 @@ tools = [square_number, cube_number, is_even]
 ```
 ---
 
-## Module 1, lesson 5: Agent with Memory
+## Module 2, lesson 1: State Schema
 ---
 
 ### 🚀 What I learnt
@@ -245,6 +245,64 @@ builder.add_conditional_edges("node_1", decide_language)
 builder.add_edge("node_2", END)
 builder.add_edge("node_3", END)
 builder.add_edge("node_4", END)
+
+```
+---
+
+## Module 2, lesson 2: State Reducers
+---
+
+### 🚀 What I learnt
+- Learned how **branching can cause conflicts** when multiple nodes try to modify the same state simultaneously.  
+- Explored the use of **reducers** to safely manage and merge state updates.  
+- Implemented **custom reducers** for greater control over state handling.  
+- Gained hands-on experience with **advanced message operations**, including:  
+  - Adding new messages  
+  - Overwriting messages using their IDs  
+  - Deleting messages  
+- Applied **message reducers** to perform these operations safely within dynamic conversation flows.  
+
+---
+### 🗂️ Changes I made
+- Created a new example demonstrating **state management using reducers** in LangGraph.  
+- Implemented **safe branching logic** to prevent state overwrite issues when multiple nodes update simultaneously.  
+- Added **custom reducer functions** to handle state merging with more precision and control.  
+- Introduced **advanced message operations**, such as adding, overwriting, and removing messages using unique IDs.  
+- Utilized **`message_reducer`** to manage these message operations consistently and safely within the graph.  
+- Enhanced overall **conversation flow reliability** by ensuring controlled state transitions and error-free updates.  
+
+---
+### 💡 Example
+
+```python
+class TaskProgress(TypedDict):
+    progress: Annotated[int, combine_progress]
+
+def task_alpha(state):
+    print("---Task Alpha Started---")
+    return {"progress": 10}
+
+def task_beta(state):
+    print("---Task Beta Started---")
+    return {"progress": 15}
+
+builder = StateGraph(TaskProgress)
+builder.add_node("task_alpha", task_alpha)
+builder.add_node("task_beta", task_beta)
+
+builder.add_edge(START, "task_alpha")
+builder.add_edge(START, "task_beta")
+
+builder.add_edge("task_alpha", END)
+builder.add_edge("task_beta", END)
+
+graph = builder.compile()
+
+mermaid_code = graph.get_graph().draw_mermaid()
+display(Markdown(f"```mermaid\n{mermaid_code}\n```"))
+
+result = graph.invoke({"progress": 0})
+print("\nFinal Combined Progress:", result)
 
 ```
 ---
