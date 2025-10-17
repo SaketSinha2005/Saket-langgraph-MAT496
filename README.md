@@ -188,3 +188,63 @@ tools = [square_number, cube_number, is_even]
 
 ```
 ---
+
+## Module 1, lesson 5: Agent with Memory
+---
+
+### 🚀 What I learnt
+- Learned how to create and use custom state classes in LangGraph, including TypedDictState, dataclass-based states, and Pydantic models.
+- Understood how these state classes integrate with StateGraph, enabling nodes to exchange and process strongly typed data.
+- Gained insight into how typed states enhance clarity and reliability, ensuring each node handles well-defined and validated information.
+---
+### 🗂️ Changes I made
+- Replaced the `EducationState` class with a new `ProgrammingState` model using **Pydantic** for validation.  
+- Updated fields from `student_name` and `board` to **`developer_name`** and **`language`**.  
+- Modified the validator to accept only `"Python"`, `"C++"`, and `"JavaScript"` as valid options.  
+- Added separate nodes (`node_2`, `node_3`, `node_4`) for each programming language path.  
+- Renamed the routing function to **`decide_language`** to handle branching logic based on the selected language.  
+- Updated printed outputs to reflect **programming specialization** instead of education boards.  
+- Standardized the workflow structure and variable naming for better clarity and consistency. 
+
+---
+### 💡 Example
+
+```python
+def node_1(state: ProgrammingState):
+    print(f"Analyzing developer: {state.developer_name}, Language chosen: {state.language}")
+    return None
+
+def node_2(state: ProgrammingState):
+    print(f"{state.developer_name} specializes in Python — ideal for data science and AI projects.")
+    return None
+
+def node_3(state: ProgrammingState):
+    print(f"{state.developer_name} specializes in C++ — great for high-performance and system-level applications.")
+    return None
+
+def node_4(state: ProgrammingState):
+    print(f"{state.developer_name} specializes in JavaScript — perfect for web and front-end development.")
+    return None
+
+def decide_language(state: ProgrammingState):
+    if state.language == "Python":
+        return "node_2"
+    elif state.language == "C++":
+        return "node_3"
+    return "node_4"
+
+builder = StateGraph(ProgrammingState)
+
+builder.add_node("node_1", node_1)
+builder.add_node("node_2", node_2)
+builder.add_node("node_3", node_3)
+builder.add_node("node_4", node_4)
+
+builder.add_edge(START, "node_1")
+builder.add_conditional_edges("node_1", decide_language)
+builder.add_edge("node_2", END)
+builder.add_edge("node_3", END)
+builder.add_edge("node_4", END)
+
+```
+---
