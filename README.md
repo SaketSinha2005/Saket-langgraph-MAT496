@@ -306,3 +306,57 @@ print("\nFinal Combined Progress:", result)
 
 ```
 ---
+
+## Module 2, lesson 2: State Reducers
+---
+
+### 🚀 What I learnt
+- Learned the distinction between **private state** and **overall state** within a LangGraph workflow.  
+- Understood that **private state** handles intermediate or temporary computations, while **overall state** stores the complete data across the graph.  
+- Implemented **explicit input and output schemas** to clearly define the flow of data between nodes.  
+- Discovered how separating **states** and **schemas** enhances readability, modularity, and type safety in complex graph designs.  
+- Practiced building multi-stage graphs where each node focuses on a specific part of the overall logic.  
+- Improved understanding of how structured state management supports cleaner and more maintainable LangGraph pipelines.  
+
+---
+### 🗂️ Changes I made
+- Transformed the example from a **laptop recommendation system** to a **travel planning assistant**.  
+- Replaced `recommendation` and `specs` fields with **`destination`** and **`itinerary`** to match the new context.  
+- Updated node names from `analyze_budget` and `final_recommendation` to **`analyze_budget`** and **`finalize_trip`**.  
+- Added **conditional logic** inside `analyze_budget` to generate dynamic travel plans based on budget ranges.  
+- Implemented **explicit input and output schemas** (`InputState`, `OutputState`, `OverallState`) for better structure.  
+- Enhanced printed outputs and flow visualization to reflect the **trip planning process** instead of product recommendations.  
+
+---
+### 💡 Example
+
+```python
+class GameState(TypedDict):
+    score: int
+
+class BonusState(TypedDict):
+    bonus_points: int
+
+def earn_points(state: GameState) -> BonusState:
+    print("---Earn Points---")
+    return {"bonus_points": state['score'] + 10}
+
+def update_score(state: BonusState) -> GameState:
+    print("---Update Score---")
+    return {"score": state['bonus_points'] + 5}
+
+builder = StateGraph(GameState)
+builder.add_node("earn_points", earn_points)
+builder.add_node("update_score", update_score)
+
+builder.add_edge(START, "earn_points")
+builder.add_edge("earn_points", "update_score")
+builder.add_edge("update_score", END)
+
+graph = builder.compile()
+mermaid_code = graph.get_graph().draw_mermaid()
+display(Markdown(f"```mermaid\n{mermaid_code}\n```"))
+
+```
+---
+
