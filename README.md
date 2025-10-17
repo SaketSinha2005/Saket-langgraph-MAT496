@@ -307,7 +307,7 @@ print("\nFinal Combined Progress:", result)
 ```
 ---
 
-## Module 2, lesson 2: State Reducers
+## Module 2, lesson 3: Multiple Schemas
 ---
 
 ### 🚀 What I learnt
@@ -356,6 +356,70 @@ builder.add_edge("update_score", END)
 graph = builder.compile()
 mermaid_code = graph.get_graph().draw_mermaid()
 display(Markdown(f"```mermaid\n{mermaid_code}\n```"))
+
+```
+---
+
+## Module 2, lesson 4: Trim Filter
+---
+
+### 🚀 What I learnt
+- Learned how to represent **messages as state objects** within a LangGraph workflow.  
+- Gained a clearer understanding of how **`message_reducer`** ensures safe and consistent message updates during multi-turn conversations.  
+- Explored advanced message-handling techniques such as:  
+  - **Filtering messages** to send only relevant context to the model.  
+  - **Using `trim_messages()`** to control token usage and maintain efficiency.  
+- Understood how these methods help in **optimizing LLM interactions**, maintaining crucial context, and **reducing redundant token consumption**.
+
+---
+### 🗂️ Changes I made
+- Added a **LangGraph workflow** using `StateGraph` to manage the conversation state.  
+- Defined a **node function `chat_model_node()`** that processes conversation messages and interacts with the language model.  
+- Integrated **message trimming** with `trim_messages()` to limit token usage and include only recent, relevant messages.  
+- Used a **token counter model (`gpt-4o`)** to calculate and manage token length accurately during trimming.  
+- Implemented a **visual graph structure** to represent the message flow from start to end nodes using Mermaid diagrams.  
+- Printed the **messages passed to the model** to clearly show how state and message reduction happen before generating a response.  
+- Displayed the **final AI response** after message processing, demonstrating end-to-end conversation handling with LangGraph.
+---
+### 💡 Example
+
+```python
+def chat_model_node(state: MessagesState):
+    messages = trim_messages(
+        state["messages"],
+        max_tokens=100,
+        strategy="last",
+        token_counter=token_counter,
+        allow_partial=False,
+    )
+
+    print(f"Messages passed to model ({len(messages)}):")
+    for m in messages:
+        print(f"  - {m.type}: {m.content[:50]}")
+
+    response = llm.invoke(messages)
+    return {"messages": [response]}
+
+builder = StateGraph(MessagesState)
+builder.add_node("chat_model", chat_model_node)
+builder.add_edge(START, "chat_model")
+builder.add_edge("chat_model", END)
+graph = builder.compile()
+
+display(Image(graph.get_graph().draw_mermaid_png()))
+
+messages = [
+    AIMessage("Hey! Are you currently learning Machine Learning?"),
+    HumanMessage("Yes, I just started a few weeks ago."),
+    AIMessage("That’s awesome! How are you organizing your study schedule?"),
+    HumanMessage("I study theory in the morning and practice coding in the evening."),
+    AIMessage("Great approach! Consistency really matters in ML."),
+    HumanMessage("I’m struggling a bit with understanding backpropagation. Any advice?"),
+    AIMessage("Try visualizing the computation graph — it helps a lot!"),
+    HumanMessage("Got it! Should I master linear algebra first or jump into deep learning?"),
+]
+
+result = graph.invoke({"messages": messages})
 
 ```
 ---
