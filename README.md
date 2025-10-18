@@ -424,3 +424,80 @@ result = graph.invoke({"messages": messages})
 ```
 ---
 
+## Module 2, lesson 4: Trim Filter
+---
+
+### 🚀 What I learnt
+- Utilized **messages as the graph state** to enable dynamic and stateful conversations.  
+- Implemented **automatic conversation summarization** to maintain context efficiently.  
+- Managed **independent memory across threads** for handling multiple parallel sessions.  
+- Applied **message operations** such as trimming and deleting older messages to optimize context.  
+- Designed **conditional graph flows** to intelligently decide whether to summarize or end a conversation.  
+- Understood **state management best practices** to support multi-step reasoning in conversational workflows.
+
+
+---
+### 🗂️ Changes I made
+- Added a **LangGraph workflow** with two main nodes:
+  - `conversation` → generates model responses.
+  - `summarize_conversation` → creates or extends a conversation summary.
+- Implemented a **conditional branching function (`should_continue`)** that triggers summarization once the message count exceeds six.
+- Added **context handling** by prepending a summary as a `SystemMessage` when available.
+- Introduced **message cleanup** using `RemoveMessage` to prevent context overflow.
+- Integrated **LangGraph’s MemorySaver** as a checkpoint manager for maintaining graph state across runs.
+- Visualized the entire **graph structure** using a Mermaid diagram for clarity.
+---
+### 💡 Example
+
+```python
+def call_model(state: MessagesState):
+    summary = state.get("summary", "")
+
+    if summary:
+        system_message = f"Summary of conversation so far: {summary}"
+        messages = [SystemMessage(content=system_message)] + state["messages"]
+    else:
+        messages = state["messages"]
+
+    response = model.invoke(messages)
+    return {"messages": [response]}
+
+def summarize_conversation(state: MessagesState):
+    summary = state.get("summary", "")
+
+    if summary:
+        summary_prompt = (
+            f"Current summary: {summary}\n\n"
+            "Extend the summary based on the new messages above:"
+        )
+    else:
+        summary_prompt = "Create a summary of the conversation above:"
+
+    messages = state["messages"] + [HumanMessage(content=summary_prompt)]
+    response = model.invoke(messages)
+
+    delete_messages = [RemoveMessage(id=m.id) for m in state["messages"][:-2]]
+
+    return {"summary": response.content, "messages": delete_messages}
+
+def should_continue(state: MessagesState) -> Literal["summarize_conversation", "__end__"]:
+    messages = state["messages"]
+    return "summarize_conversation" if len(messages) > 6 else "__end__"
+
+workflow = StateGraph(MessagesState)
+workflow.add_node("conversation", call_model)
+workflow.add_node("summarize_conversation", summarize_conversation)
+
+workflow.add_edge(START, "conversation")
+workflow.add_conditional_edges(
+    "conversation",
+    should_continue,
+    {
+        "summarize_conversation": "summarize_conversation",
+        "__end__": END
+    }
+)
+
+```
+---
+
