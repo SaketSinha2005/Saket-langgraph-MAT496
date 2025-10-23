@@ -501,7 +501,7 @@ workflow.add_conditional_edges(
 ```
 ---
 
-## Module 2, lesson 5: Chatbot Summarization
+## Module 2, lesson 5: Chatbot External Memory
 ---
 
 ### 🚀 What I learnt
@@ -562,3 +562,39 @@ def should_continue(state: MovieState):
 ```
 ---
 
+## Module 3, lesson 1: Streaming Interruption
+---
+
+### 🚀 What I learnt
+- **Explored LangGraph Dev** — Gained an understanding of its **purpose in building, monitoring, and visualizing conversational workflows**.  
+- **Understood Real-Time Interaction Components** — Learned how **threads, runs, and streaming** work together to enable **live tracking of conversations**.  
+- **Studied Event-Based Message Handling** — Discovered how **event-driven architecture** supports the creation of **dynamic and stateful AI behaviors**.
+---
+- **Integrated LangGraph Dev** — Used to **monitor and visualize** the workflow execution in real time.  
+- **Enabled Live Streaming** — Allows observation of **real-time message updates** during conversation flows.  
+- **Implemented Event-Driven Tracking** — Provides **detailed analysis of node behavior** and transitions throughout the conversation.  
+- **Added Custom Example** — Included a **self-developed example** to demonstrate and test the workflow’s dynamic interaction and logic handling.
+---
+### 💡 Example
+
+```python
+node_to_stream = 'conversation'
+config = {"configurable": {"thread_id": "4"}}
+input_message = HumanMessage(content="What is stablediffusion model?")
+async for event in graph.astream_events({"messages": [input_message]}, config, version="v2"):
+    # Get chat model tokens from a particular node 
+    if event["event"] == "on_chat_model_stream" and event['metadata'].get('langgraph_node','') == node_to_stream:
+        print(event["data"])
+
+config = {"configurable": {"thread_id": "5"}}
+input_message = HumanMessage(content="What is stablediffusion model?")
+
+node_to_stream = "assistant" 
+
+async for event in graph.astream_events({"messages": [input_message]}, config, version="v2"):
+    if event["event"] == "on_chat_model_stream" and event['metadata'].get('langgraph_node', '') == node_to_stream:
+        data = event["data"]
+        print(data["chunk"].content, end="|")
+
+```
+---
