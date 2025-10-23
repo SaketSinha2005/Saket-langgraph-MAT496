@@ -424,7 +424,7 @@ result = graph.invoke({"messages": messages})
 ```
 ---
 
-## Module 2, lesson 4: Trim Filter
+## Module 2, lesson 5: Chatbot Summarization
 ---
 
 ### 🚀 What I learnt
@@ -497,6 +497,67 @@ workflow.add_conditional_edges(
         "__end__": END
     }
 )
+
+```
+---
+
+## Module 2, lesson 5: Chatbot Summarization
+---
+
+### 🚀 What I learnt
+- Ensured **thread-safe state management** across multiple conversation threads.  
+- Designed **context-aware decision logic** for handling **dynamic graph flows**.  
+- Implemented **advanced message processing**, including **formatting**, **filtering**, and **enrichment** before sending messages to the **LLM or integrated tools**.
+---
+### 🗂️ Changes I made
+- Defines a custom `MovieState` class (inheriting from `MessagesState`) to maintain conversation messages and a running summary across turns.
+- - `recommend_movies()` → Uses OpenAI’s model to suggest movies based on the current conversation state.  
+  - `summarize_conversation()` → Periodically summarizes the dialogue to keep context compact and relevant.
+- Implements `should_continue()` to determine when to trigger summarization (after more than 5 messages) or end the graph flow.
+- Uses **LangGraph** to define nodes and edges (`StateGraph`) — connecting `recommend_movies` and `summarize_conversation` — creating a dynamic conversation workflow.
+- Integrates `SqliteSaver` to store and restore conversation states (`movies.sqlite`), ensuring thread-safe, resumable dialogue sessions.
+---
+### 💡 Example
+
+```python
+class MovieState(MessagesState):
+    messages: list[AnyMessage]
+    summary: Annotated[str, "summary of the conversation"] = ""
+
+def recommend_movies(state: MovieState):
+    summary = state.get("summary", "")
+    
+    if summary:
+        system_msg = f"Summary of conversation so far: {summary}"
+        messages = [SystemMessage(content=system_msg)] + state["messages"]
+    else:
+        messages = state["messages"]
+    
+    response = model.invoke(messages)
+    return {"messages": [response]}
+
+def summarize_conversation(state: MovieState):
+    summary = state.get("summary", "")
+    
+    if summary:
+        prompt = (
+            f"Existing summary: {summary}\n"
+            "Please extend the summary based on the latest conversation."
+        )
+    else:
+        prompt = "Create a concise summary of the conversation above."
+    
+    messages = state["messages"] + [HumanMessage(content=prompt)]
+    response = model.invoke(messages)
+    
+    delete_messages = [RemoveMessage(id=m.id) for m in state["messages"][:-2]]
+    
+    return {"summary": response.content, "messages": delete_messages}
+
+def should_continue(state: MovieState):
+    if len(state["messages"]) > 5:
+        return "summarize_conversation"
+    return END
 
 ```
 ---
