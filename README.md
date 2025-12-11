@@ -773,7 +773,7 @@ builder.add_edge("format_document", END)
 
 ```
 ---
-## Module 3, lesson 4: Dynamic Breakpoints
+## Module 3, lesson 5: Time travel
 ---
 
 ### 🚀 What I learnt
