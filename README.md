@@ -772,5 +772,45 @@ builder.add_edge("clean_document", "format_document")
 builder.add_edge("format_document", END)
 
 ```
+---
+## Module 3, lesson 4: Dynamic Breakpoints
+---
+
+### 🚀 What I learnt
+- Implemented checkpoint replaying to resume graph executions from saved states.
+- Added thread forking to dynamically create and test alternative workflow paths.
+- Integrated time tracking and execution history inspection through LangGraph Studio.
+- Demonstrated replay and fork functionalities using the SDK’s event streaming.
+- Enabled experimental workflow branching for analysis and exploration.
+
+---
+### 🗂️ Changes I made
+- Replaced the original example with a document-processing workflow.
+- Updated the state field from `input` to a more meaningful `text`.
+- Renamed the nodes to `validate_document`, `clean_document`, and `format_document`.
+- Modified the interruption logic to trigger when the document exceeds a certain length.
+- Updated example inputs and messages to reflect the new document-processing theme.
+---
+### 💡 Example
+
+```python
+initial_input = {"messages": HumanMessage(content="Multiply 2 and 3")}
+thread = await client.threads.create()
+async for chunk in client.runs.stream(
+    thread["thread_id"],
+    assistant_id="agent",
+    input=initial_input,
+    stream_mode="updates",
+):
+    if chunk.data:
+        assisant_node = chunk.data.get('assistant', {}).get('messages', [])
+        tool_node = chunk.data.get('tools', {}).get('messages', [])
+        if assisant_node:
+            print("-" * 20+"Assistant Node"+"-" * 20)
+            print(assisant_node[-1])
+        elif tool_node:
+            print("-" * 20+"Tools Node"+"-" * 20)
+            print(tool_node[-1])
+```
 ---     
 
