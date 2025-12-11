@@ -971,3 +971,67 @@ def pick_best_pitch(state: ProductState):
 
 ```
 --- 
+
+## Module 4, lesson 4: Research Assistant 
+---
+
+### 🚀 What I learnt
+- Learned how map-reduce patterns break large research tasks into smaller components and then combine their results.
+- Understood how to create multiple specialized agents that work in parallel on different subtopics.
+- Explored how to maintain shared state so each agent’s contribution supports a unified research objective.
+- Learned to use subgraphs to run repeated conversational workflows such as interview loops.
+- Applied reduction logic to merge multiple analyst outputs into a cohesive summary or conclusion.
+- Observed how LangGraph enables a coordinated, multi-step research pipeline instead of a single one-shot prompt.
+
+---
+### 🗂️ Changes I made
+- Built a travel planning workflow that generates expert recommendations for a destination.
+- Created a planning step that produces activity suggestions from multiple expert perspectives.
+- Added an itinerary summarization step that consolidates all expert-generated plans.
+- Implemented a Q&A subgraph that asks multiple destination-related questions and generates answers in sequence.
+- Added conditional looping in the Q&A process to continue until all questions are answered.
+- Combined all components into a complete end-to-end travel planning pipeline using LangGraph.
+---
+### 💡 Example
+
+```python
+def generate_experts(state: TravelState):
+    return {"experts": ["Local Guide", "Food Critic", "Cultural Historian"]}
+
+def create_travel_plans(state: TravelState):
+    dest = state["destination"]
+    plans = [f"{expert} recommends activities in {dest}" for expert in state["experts"]]
+    return {"plans": plans}
+
+def summarize_itinerary(state: TravelState):
+    return {"summary": " | ".join(state["plans"])}
+
+
+
+def qa_start(state: TravelState):
+    return {
+        "qa_questions": [
+            "What makes this place special?",
+            "What should travelers be careful about?",
+            "What local experiences are a must-try?"
+        ],
+        "qa_answers": []
+    }
+
+def qa_next(state: TravelState):
+    if len(state["qa_questions"]) == 0:
+        return state
+    q = state["qa_questions"][0]
+    a = f"Response for question: {q}"
+    return {
+        "qa_answers": state["qa_answers"] + [a],
+        "qa_questions": state["qa_questions"][1:]
+    }
+
+def qa_summarize(state: TravelState):
+    answers = " | ".join(state["qa_answers"])
+    updated = state["summary"] + " || Q&A Insights: " + answers
+    return {"summary": updated}
+
+```
+--- 
