@@ -604,9 +604,11 @@ async for event in graph.astream_events({"messages": [input_message]}, config, v
 ---
 
 ### 🚀 What I learnt
-- Integrated LangGraph Dev to visualize and monitor workflow execution.
-- Enabled live streaming to observe messages and state changes in real time.
-- Implemented event-driven tracking to analyze node behavior during interactions.
+- Learned how to use breakpoints in LangGraph to pause execution before specific nodes.
+- Understood how streaming interruptions allow for human approval or conditional continuation.
+- Explored real-time event tracking using the LangGraph SDK’s streaming API.
+- Learned how to monitor, inspect, and dynamically resume workflow executions.
+- Understood how breakpoints improve debugging and enable controlled workflow execution.
 
 ---
 ### 🗂️ Changes I made
@@ -667,3 +669,72 @@ thread = {"configurable": {"thread_id": "text_1"}}
 
 ```
 ---
+
+## Module 3, lesson 2: Breakpoints
+---
+
+### 🚀 What I learnt
+- Learned how to update state after interruptions using human feedback.
+- Understood human-in-the-loop corrections for adaptive AI workflows.
+- Created a `human_feedback` node to allow dynamic user-driven updates.
+- Used `interrupt_before` and `update_state()` to modify the state mid-execution.
+- Learned how checkpointers support resuming execution from paused states.
+- Observed increased interactivity and transparency in the AI workflow.
+
+---
+### 🗂️ Changes I made
+- Introduced a new `WorkoutState` structure with fields for `routine`, `day`, and `log`.
+- Added a `human_feedback` node to allow user-driven state updates during execution.
+- Implemented an `add_workout_entry` node that automatically logs a workout and updates the day.
+- Updated the `assistant` node to summarize the current workout state and latest log entry.
+- Replaced example inputs and messages to match the new workout-tracking theme.
+- Updated the system message to define the assistant as a workout routine helper.
+---
+### 💡 Example
+
+```python
+def concat_strings(a: str, b: str) -> str:
+    """Concatenate two strings and return the result."""
+    return a + b
+
+def reverse_string(s: str) -> str:
+    """Reverse a string and return it."""
+    return s[::-1]
+
+def uppercase_string(s: str) -> str:
+    """Convert a string to uppercase."""
+    return s.upper()
+
+def count_characters(s: str) -> int:
+    """Return the number of characters in a string."""
+    return len(s)
+
+class WorkoutState(TypedDict):
+    routine: dict
+    day: str
+    log: list
+
+def human_feedback(state: WorkoutState):
+    pass  # User will update routine or provide feedback during execution
+
+# Replaces player_move()
+def add_workout_entry(state: WorkoutState):
+    """Automatically adds a workout entry based on the current day."""
+    entry = f"{state['day']}: 20 push-ups, 30 squats"
+    state["log"].append(entry)
+
+    # Rotate workout day
+    state["day"] = "Tuesday" if state["day"] == "Monday" else "Monday"
+
+    return {"routine": state["routine"], "day": state["day"], "log": state["log"]}
+
+# Replaces assistant()
+def assistant(state: WorkoutState):
+    msg = (
+        f"Today is {state['day']}. "
+        f"Last logged workout: {state['log'][-1] if state['log'] else 'No workouts logged yet.'}"
+    )
+    return {"messages": [msg]}
+
+```
+---     
