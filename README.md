@@ -773,6 +773,7 @@ builder.add_edge("format_document", END)
 
 ```
 ---
+
 ## Module 3, lesson 5: Time travel
 ---
 
@@ -814,3 +815,56 @@ async for chunk in client.runs.stream(
 ```
 ---     
 
+## Module 4, lesson 1: Parallelization
+---
+
+### 🚀 What I learnt
+- Learned the concept of fan-out and fan-in patterns in LangGraph for parallel and convergent execution flows.
+- Understood how multiple retrieval nodes (fan-out) can run simultaneously to gather diverse context.
+- Learned to merge outputs from parallel branches using reducers (fan-in) to enable unified reasoning.
+- Explored how to combine tool-based retrieval with LLM-based synthesis for improved factual accuracy.
+- Understood the importance of defining state schemas that support aggregated context from multiple nodes.
+- Learned to build complete retrieval-augmented generation (RAG) pipelines using LangGraph.
+
+
+---
+### 🗂️ Changes I made
+- Created a restaurant recommendation workflow with nodes for fetching preferences, generating cuisine-based and popular-spot suggestions, merging results, and ranking restaurants.
+- Added a reducer-based state merging mechanism for combining node outputs.
+- Implemented a research aggregation workflow that collects academic and news sources, merges them, and synthesizes a final report.
+- Introduced mock academic and news search functions to simulate multi-source retrieval.
+- Added a synthesis step that generates a summarized answer based on aggregated context.
+---
+### 💡 Example
+
+```python
+class State(TypedDict):
+    query: str
+    result: str
+    sources: Annotated[list, operator.add]
+
+def search_academic_articles(state):
+    # Replace external loaders with mock data for clarity
+    docs = [
+        "<Paper title='AI in Healthcare'> Insights about ML adoption...</Paper>",
+        "<Paper title='Neural Trends 2025'> Market predictions...</Paper>"
+    ]
+    return {"sources": ["\n\n---\n\n".join(docs)]}
+
+def search_news_sources(state):
+    docs = [
+        "<News href='https://example.com/tech'> Rising interest in AI solutions...</News>",
+        "<News href='https://example.com/market'> Market analysts predict growth...</News>"
+    ]
+    return {"sources": ["\n\n---\n\n".join(docs)]}
+
+def synthesize_report(state):
+    query = state["query"]
+    context = state["sources"]
+
+    # Mock LLM call
+    synthesized = f"Summary for '{query}': Based on collected academic and news sources, the field is showing rapid growth."
+    
+    return {"result": synthesized}
+```
+---     
