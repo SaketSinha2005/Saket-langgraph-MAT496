@@ -501,7 +501,7 @@ workflow.add_conditional_edges(
 ```
 ---
 
-## Module 2, lesson 5: Chatbot External Memory
+## Module 2, lesson 6: Chatbot External Memory
 ---
 
 ### 🚀 What I learnt
@@ -570,6 +570,7 @@ def should_continue(state: MovieState):
 - **Understood Real-Time Interaction Components** — Learned how **threads, runs, and streaming** work together to enable **live tracking of conversations**.  
 - **Studied Event-Based Message Handling** — Discovered how **event-driven architecture** supports the creation of **dynamic and stateful AI behaviors**.
 ---
+### 🗂️ Changes I made
 - **Integrated LangGraph Dev** — Used to **monitor and visualize** the workflow execution in real time.  
 - **Enabled Live Streaming** — Allows observation of **real-time message updates** during conversation flows.  
 - **Implemented Event-Driven Tracking** — Provides **detailed analysis of node behavior** and transitions throughout the conversation.  
