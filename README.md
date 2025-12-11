@@ -868,3 +868,46 @@ def synthesize_report(state):
     return {"result": synthesized}
 ```
 ---     
+## Module 4, lesson 2: Sub-Graph
+---
+
+### 🚀 What I learnt
+- Learned how to design modular multi-agent workflows using subgraphs.
+- Understood how agents communicate through shared or overlapping state keys.
+- Observed parallel subgraph execution with reducers used to merge outputs.
+
+---
+### 🗂️ Changes I made
+- Created a product-review rating analysis workflow that evaluates reviews and generates a rating summary.
+- Built a flag-detection workflow that identifies reviews requiring follow-up and produces a flag summary.
+- Designed a combined entry graph that processes raw reviews, cleans them, and routes them into parallel analysis pipelines.
+- Added reducers to merge processed log entries from multiple workflows into a unified state.
+- Implemented modular subgraphs for rating analysis and flag analysis, then integrated them into a larger orchestrated workflow.
+---
+### 💡 Example
+
+```python
+class EntryGraphState(TypedDict):
+    raw_reviews: List[ReviewEntry]
+    cleaned_reviews: List[ReviewEntry]
+    rating_summary: str
+    flag_summary: str
+    processed_entries: Annotated[List[str], add]
+
+def clean_reviews(state):
+    raw = state["raw_reviews"]
+    cleaned = raw  # placeholder for cleaning logic
+    return {"cleaned_reviews": cleaned}
+
+entry_builder = StateGraph(EntryGraphState)
+entry_builder.add_node("clean_reviews", clean_reviews)
+entry_builder.add_node("rating_analysis", ra_builder.compile())
+entry_builder.add_node("flag_analysis", fs_builder.compile())
+
+entry_builder.add_edge(START, "clean_reviews")
+entry_builder.add_edge("clean_reviews", "rating_analysis")
+entry_builder.add_edge("clean_reviews", "flag_analysis")
+entry_builder.add_edge("rating_analysis", END)
+entry_builder.add_edge("flag_analysis", END)
+```
+--- 
