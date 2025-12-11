@@ -599,3 +599,71 @@ async for event in graph.astream_events({"messages": [input_message]}, config, v
 
 ```
 ---
+
+## Module 3, lesson 2: Breakpoints
+---
+
+### 🚀 What I learnt
+- Integrated LangGraph Dev to visualize and monitor workflow execution.
+- Enabled live streaming to observe messages and state changes in real time.
+- Implemented event-driven tracking to analyze node behavior during interactions.
+
+---
+### 🗂️ Changes I made
+- Replaced math tools with new string-processing tools:
+  - `concat_strings`, `reverse_string`, `uppercase_string`, `count_characters`
+- Updated the system prompt to define the agent as a text-processing assistant.
+- Modified the user input examples to use string manipulation tasks.
+- Updated the remote (cloud) execution example to match the new tool functions.
+- Ensured all new tools include proper docstrings for LangChain compatibility.
+---
+### 💡 Example
+
+```python
+def concat_strings(a: str, b: str) -> str:
+    """Concatenate two strings and return the result."""
+    return a + b
+
+def reverse_string(s: str) -> str:
+    """Reverse a string and return it."""
+    return s[::-1]
+
+def uppercase_string(s: str) -> str:
+    """Convert a string to uppercase."""
+    return s.upper()
+
+def count_characters(s: str) -> int:
+    """Return the number of characters in a string."""
+    return len(s)
+
+tools = [concat_strings, reverse_string, uppercase_string, count_characters]
+
+
+llm = ChatOpenAI(model="gpt-4o")
+llm_with_tools = llm.bind_tools(tools)
+
+sys_msg = SystemMessage(content="You are a text-processing assistant. Use tools when needed to manipulate strings.")
+
+def assistant(state: MessagesState):
+    return {"messages": [llm_with_tools.invoke([sys_msg] + state["messages"])]}
+
+
+builder = StateGraph(MessagesState)
+builder.add_node("assistant", assistant)
+builder.add_node("tools", ToolNode(tools))
+
+builder.add_edge(START, "assistant")
+builder.add_conditional_edges("assistant", tools_condition)
+builder.add_edge("tools", "assistant")
+
+memory = MemorySaver()
+graph = builder.compile(interrupt_before=["tools"], checkpointer=memory)
+
+display(Image(graph.get_graph(xray=True).draw_mermaid_png()))
+
+
+initial_input = {"messages": HumanMessage(content="Please concatenate 'Hello' and 'Universe'")}
+thread = {"configurable": {"thread_id": "text_1"}}
+
+```
+---
