@@ -670,7 +670,7 @@ thread = {"configurable": {"thread_id": "text_1"}}
 ```
 ---
 
-## Module 3, lesson 2: Breakpoints
+## Module 3, lesson 3: Streaming Intrruption
 ---
 
 ### 🚀 What I learnt
@@ -693,22 +693,6 @@ thread = {"configurable": {"thread_id": "text_1"}}
 ### 💡 Example
 
 ```python
-def concat_strings(a: str, b: str) -> str:
-    """Concatenate two strings and return the result."""
-    return a + b
-
-def reverse_string(s: str) -> str:
-    """Reverse a string and return it."""
-    return s[::-1]
-
-def uppercase_string(s: str) -> str:
-    """Convert a string to uppercase."""
-    return s.upper()
-
-def count_characters(s: str) -> int:
-    """Return the number of characters in a string."""
-    return len(s)
-
 class WorkoutState(TypedDict):
     routine: dict
     day: str
@@ -738,3 +722,55 @@ def assistant(state: WorkoutState):
 
 ```
 ---     
+## Module 3, lesson 4: Dynamic Breakpoints
+---
+
+### 🚀 What I learnt
+- Learned how to integrate multiple human feedback loops within a single graph for iterative refinement.
+- Understood how to manage interruptions across different nodes using checkpoint-based recovery.
+- Explored how to synchronize live updates between human inputs and automated decisions in LangGraph.
+- Learned to combine event streaming, human feedback, and dynamic state updates for real-time corrections.
+- Understood how to build resilient, adaptive, and transparent AI workflows with continuous human-in-the-loop control.
+
+---
+### 🗂️ Changes I made
+- Replaced the original example with a document-processing workflow.
+- Updated the state field from `input` to a more meaningful `text`.
+- Renamed the nodes to `validate_document`, `clean_document`, and `format_document`.
+- Modified the interruption logic to trigger when the document exceeds a certain length.
+- Updated example inputs and messages to reflect the new document-processing theme.
+---
+### 💡 Example
+
+```python
+class State(TypedDict):
+    text: str
+
+def validate_document(state: State) -> State:
+    print("---Validating Document---")
+    return state
+
+def clean_document(state: State) -> State:
+    # Interrupt if document length exceeds 50 characters
+    if len(state['text']) > 50:
+        raise NodeInterrupt(f"Document too long for auto-cleaning: {state['text']}")
+    
+    print("---Cleaning Document---")
+    return state
+
+def format_document(state: State) -> State:
+    print("---Formatting Document---")
+    return state
+
+builder = StateGraph(State)
+builder.add_node("validate_document", validate_document)
+builder.add_node("clean_document", clean_document)
+builder.add_node("format_document", format_document)
+builder.add_edge(START, "validate_document")
+builder.add_edge("validate_document", "clean_document")
+builder.add_edge("clean_document", "format_document")
+builder.add_edge("format_document", END)
+
+```
+---     
+
