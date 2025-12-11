@@ -912,3 +912,62 @@ entry_builder.add_edge("flag_analysis", END)
 
 ```
 --- 
+## Module 4, lesson 3: Map Reduce
+---
+
+### 🚀 What I learnt
+- Learned how to build multi-turn conversational workflows using LangGraph.
+- Understood how conversation state persists and maintains memory across interactions.
+- Learned how to route user messages to different nodes through intent classification.
+- Explored how feedback loops enable refinement or correction of earlier responses.
+- Understood how guardrails help prevent incorrect or hallucinated outputs.
+- Observed how conversation state evolves step-by-step during graph execution.
+
+---
+### 🗂️ Changes I made
+- Generated multiple customer personas for a product using an LLM.
+- Created a fan-out mechanism to produce multiple product pitches in parallel.
+- Implemented reducer-based merging of all generated pitches into a single list.
+- Added a selection step that evaluates all pitches and chooses the most persuasive one.
+- Built a complete multi-step, multi-agent workflow for automated product pitch generation.
+---
+### 💡 Example
+
+```python
+def generate_personas(state: ProductState):
+    prompt = persona_prompt.format(product=state["product"])
+    result = model.with_structured_output(Personas).invoke(prompt)
+    return {"personas": result.personas}
+
+
+from langgraph.types import Send
+
+def fan_out_to_pitch_writers(state: ProductState):
+    return [
+        Send("write_pitch", {"persona": p, "product": state["product"]})
+        for p in state["personas"]
+    ]
+
+
+class PitchState(TypedDict):
+    persona: str
+    product: str
+
+class Pitch(BaseModel):
+    pitch: str
+
+def write_pitch(state: PitchState):
+    prompt = pitch_prompt.format(product=state["product"], persona=state["persona"])
+    result = model.with_structured_output(Pitch).invoke(prompt)
+    return {"pitches": [result.pitch]}
+
+
+def pick_best_pitch(state: ProductState):
+    combined = "\n\n".join(state["pitches"])
+    prompt = select_best_prompt.format(product=state["product"], pitches=combined)
+    result = model.with_structured_output(WinningPitch).invoke(prompt)
+    return {"best_pitch": state["pitches"][result.id]}
+
+
+```
+--- 
